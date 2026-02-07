@@ -33,7 +33,7 @@ Supported `response_format` values:
 Notes:
 
 - Server is configured for English transcription (`language=en`) only.
-- `model` accepts the configured Canary model and common OpenAI alias values exposed by the server.
+- `model` must match the configured Canary model (`ASR_MODEL_ID`).
 
 ## Prerequisites
 

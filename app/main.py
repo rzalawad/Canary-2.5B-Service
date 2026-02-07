@@ -19,17 +19,6 @@ MODEL_ID = os.getenv("ASR_MODEL_ID", "nvidia/canary-qwen-2.5b")
 API_KEY = os.getenv("OPENAI_API_KEY", "")
 USER_PROMPT = os.getenv("ASR_PROMPT", "Transcribe the following:")
 MAX_NEW_TOKENS = int(os.getenv("ASR_MAX_NEW_TOKENS", "256"))
-OPENAI_MODEL_ALIASES = {
-    "whisper-1",
-    "gpt-4o-transcribe",
-    "gpt-4o-mini-transcribe",
-    "gpt-4o-mini-transcribe-2025-12-15",
-    "gpt-4o-transcribe-diarize",
-}
-_extra_aliases = {
-    alias.strip() for alias in os.getenv("ASR_MODEL_ALIASES", "").split(",") if alias.strip()
-}
-SUPPORTED_MODEL_IDS = {MODEL_ID, *OPENAI_MODEL_ALIASES, *_extra_aliases}
 
 MODEL_LOCK = threading.Lock()
 MODEL = None
@@ -86,7 +75,7 @@ def _transcribe(wav_path: Path, prompt_override: Optional[str], max_new_tokens: 
 
 
 def _is_supported_model_id(model_id: str) -> bool:
-    return model_id in SUPPORTED_MODEL_IDS
+    return model_id == MODEL_ID
 
 
 def _is_supported_language(language: str) -> bool:
@@ -146,7 +135,7 @@ async def transcriptions(
     if not _is_supported_model_id(model):
         raise HTTPException(
             status_code=400,
-            detail=f"Unsupported model '{model}'. Supported values include {sorted(SUPPORTED_MODEL_IDS)}",
+            detail=f"Unsupported model '{model}'. Supported value is '{MODEL_ID}'",
         )
 
     if not _is_supported_language(language):
@@ -210,12 +199,11 @@ def list_models(_: None = Depends(check_auth)) -> dict:
     now = int(time.time())
     models = [
         {
-            "id": model_id,
+            "id": MODEL_ID,
             "object": "model",
             "created": now,
-            "owned_by": "nvidia" if model_id == MODEL_ID else "openai-compatible",
+            "owned_by": "nvidia",
         }
-        for model_id in sorted(SUPPORTED_MODEL_IDS)
     ]
     return {
         "object": "list",
